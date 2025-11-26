@@ -1,0 +1,53 @@
+family,species,taxid
+Adenoviridae,Human mastadenovirus A,129875
+Adenoviridae,Human mastadenovirus B,108098
+Adenoviridae,Human mastadenovirus C,129951
+Adenoviridae,Human mastadenovirus D,130310
+Adenoviridae,Human mastadenovirus E,130308
+Adenoviridae,Human mastadenovirus F,130309
+Arenaviridae,Mopeia Lassa virus,300180
+Caliciviridae,GI Norovirus,122928
+Caliciviridae,GII Norovirus,122929
+Coronaviridae,Human coronavirus 229E,11137
+Coronaviridae,Human coronavirus NL63,277944
+Coronaviridae,Human coronavirus HKU1,290028
+Coronaviridae,Betacoronavirus 1 (OC43),694009
+Coronaviridae,MERS-CoV,1335626
+Coronaviridae,SARS-CoV-2,2697049
+Filoviridae,Marburg marburgvirus,3052505
+Filoviridae,Zaire ebolavirus,186538
+Filoviridae,Sudan ebolavirus,186540
+Flaviviridae,Dengue virus,12637
+Flaviviridae,Zika virus,64320
+Flaviviridae,Yellow fever virus,11089
+Flaviviridae,West Nile virus,11082
+Herpesviridae,Human alphaherpesvirus 1,10298
+Herpesviridae,Human alphaherpesvirus 3,10335
+Herpesviridae,Human betaherpesvirus 5,10359
+Herpesviridae,Human betaherpesvirus 6A,32604
+Herpesviridae,Human betaherpesvirus 6B,32603
+Herpesviridae,Human betaherpesvirus 7,10372
+Herpesviridae,Human gammaherpesvirus 4,10376
+Orthomyxoviridae,Influenza A virus,11320
+Orthomyxoviridae,Influenza B virus,11520
+Paramyxoviridae,Measles morbillivirus,11234
+Paramyxoviridae,Human metapneumovirus,162145
+Parvoviridae,Human parvovirus,10798
+Picornaviridae,Enterovirus A,138948
+Picornaviridae,Enterovirus B,138949
+Picornaviridae,Enterovirus C,138950
+Picornaviridae,Enterovirus D,138951
+Picornaviridae,Rhinovirus A,147711
+Picornaviridae,Rhinovirus B,147712
+Picornaviridae,Rhinovirus C,463676
+Polyomaviridae,Merkel cell polyomavirus,493803
+Poxviridae,Variola virus,10255
+Poxviridae,Vaccinia virus,10245
+Poxviridae,Monkeypox virus,10244
+Poxviridae,Molluscum contagiosum virus,10279
+Reoviridae,Rotavirus A,28875
+Retroviridae,Human immunodeficiency virus 1,11676
+Retroviridae,Human immunodeficiency virus 2,11709
+Retroviridae,Human T-lymphotropic virus 2,11909
+Togaviridae,Rubella virus,11041
+Togaviridae,Chikungunya virus,37124

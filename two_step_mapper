@@ -1,0 +1,163 @@
+#!/bin/bash
+
+
+Help() {
+echo "
+Usage: mapper {map|download} [options]
+
+    two_step_mapper map -- map to the best strain per taxon in a multi-fasta
+
+    two_step_mapper download -- make a multifasta from a csv with NCBI taxonids
+
+    See those program's help with: 
+    e.g two_step_mapper map -h
+"
+}
+Download_Help(){
+    echo"
+two_step_mapper download help::
+    Usage:
+    
+    two_step_mapper download -i input_csv -o path/where/reference/should/go
+    
+    download takes in a .csv file in which the third column is NCBI taxon
+    ids. We usually set the first column as family and the second as a short 
+    human-readable species name, which will be used in the consensus fasta step 
+    later. It then uses ncbi-datasets to download all refseq complete projects
+    in each taxon ID, retrieves the .fasta per genome, and concatenates them.
+    It also make a reference table associating taxon id / project / accession 
+    name which, in conjunction with the supplied csv, will be used to pick
+    genomes per taxon later. 
+"
+}
+
+Map_Help(){
+    echo"
+    Usage:
+    
+    two_step_mapper map -r path/to/reference -o path/to/output path/to/R1 path/to/R2
+    
+    -r  path to the dir containing multi_reference.fasta, taxon_reference_table.tsv
+        these files can be self-generated or made with two_step_mapper download
+    -o  where the mapping results should go.
+    
+    map -- map to a multi-fasta with multiple strains per species, pick the best strain, remap
+    
+        map maps reads to a presumed multi-fasta twice. It does this with kallisto,
+        to generate the score per contig in the fasta. Then, it uses a user-supplied csv 
+        file which associates accession names in the multi-fasta contig with projects 
+        and taxon id's. Then, the score per project is calculated. The important thing 
+        comes next, where only the single best project per taxon id is chosen, and from
+        these top projects, a secondary multi-fasta is created. Finally, bwa is used
+        to map the reads to this, and consensus genomes, depth and coverage statistics,
+        and coverage map .pngs are generated. 
+        
+        The rationale for making this was in metagenomics consensus generation. If we 
+        map directly to, e.g., all Norovirus GI genomes, most reads will multi-map 
+        due to sequence similarity, these reads won't be used during consensus generation,
+        and sub-optimal consensuses will be created. If we assume there is only one
+        strain per taxon (a BIG assumption!), we can just pick the best one, directly 
+        map to that, and we get a better consensus, which solves the problem. We do the
+        first step with kallisto because it generates scores easily and is faster. 
+
+"
+}
+download() {
+    local input_csv="" output_dir=""
+    
+    case "$1" in 
+        -h|--help)
+            Download_Help
+            exit 0
+            ;;
+    esac
+    while getopts "i:o:" opt; do
+        case $opt in
+            i) input_csv="$OPTARG" ;;
+            o) output_dir="$OPTARG" ;;
+            *) exit 1 ;;
+        esac
+    done
+    shift $((OPTIND-1))
+    
+    ${pipeline_dir}/scripts/download.sh ${input_csv} ${output_dir}
+    exit 0
+}
+map() {
+    local ref_dir="" output_dir="" R1="" R2=""
+    echo $@
+    
+    case "$1" in 
+        -h|--help)
+            Map_Help
+            exit 0
+            ;;
+    esac
+    while getopts "r:o:" opt; do
+        case $opt in
+            r) ref_dir="$OPTARG" ;;
+            o) output_dir="$OPTARG" ;;
+            *) exit 1 ;;
+        esac
+    done
+    shift $((OPTIND-1))
+    R1=$1
+    R2=$2
+
+    ${pipeline_dir}/scripts/map.sh ${ref_dir} ${output_dir} ${R1} ${R2}
+}
+
+
+# --- Handle help or missing args ---
+if [[ $# -eq 0 ]]; then
+    Help
+    exit 1
+fi
+
+if [ "$1" == "h" ]; then
+    Help
+    exit 1
+fi
+if [ "$1" == "--help" ]; then
+    Help
+    exit 1
+fi
+
+# find the path of this file, assume subprograms are relative to it
+pipeline_dir=$(realpath "$0")
+pipeline_dir=$(dirname "${pipeline_dir}")
+export pipeline_dir=${pipeline_dir}
+
+# check for existence of the "everything.sif" that contains all the programs
+apptainer_path="${pipeline_dir}/apptainer/everything.sif"
+if [ ! -f ${apptainer_path} ]; then
+    echo"
+    ERROR: everything.sif not found at $(dirname ${apptainer_path})
+    Make sure you have built the apptainer:
+        apptainer build everything.sif everything.def
+    and it is in the right path.
+    "
+    exit 1
+fi
+export apptainer_path=${apptainer_path}
+
+# subprogram will be either map|download
+subprogram="$1"
+shift || true   # remove the subprogram from the args
+
+case "${subprogram}" in
+    download)
+        download "$@"
+        ;;
+    map)
+        map "$@"
+        ;;
+    *)
+        Help
+        exit 1
+        ;;
+esac
+
+
+
+

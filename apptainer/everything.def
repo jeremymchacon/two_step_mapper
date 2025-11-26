@@ -1,0 +1,22 @@
+Bootstrap: docker
+From: condaforge/miniforge3:25.3.1-0
+
+%labels
+    Author Chacón
+    Description "Apptainer image everything needed for making and mapping"
+
+%environment
+    export PATH=/opt/bin:/opt/conda/envs/bio/bin:$PATH
+
+%post
+    set -eux
+
+    # Update and create conda environment
+    mamba create -y -n bio -c bioconda -c conda-forge \
+        samtools bwa kallisto r-base r-dplyr \
+        bioconductor-biostrings r-tidyr r-stringr \
+        r-ggplot2 r-readr ncbi-datasets-cli
+
+    # Clean up conda cache
+    conda clean -afy
+    
